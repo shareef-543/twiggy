@@ -15,7 +15,7 @@ const LOCAL_FALLBACKS = {
 };
 
 const DISH_PHOTO_BY_NAME = {
-  "mysore masala dosa": "/images/dishes/mysore-masala-dosa.jpg",
+  "mysore masala dosa": "/images/dishes/masala-dosa.jpg",
   "masala dosa": "/images/dishes/masala-dosa.jpg",
   "rava upma": "/images/dishes/rava-upma.jpg",
   "idli sambar": "/images/dishes/idli-sambar.jpg",
