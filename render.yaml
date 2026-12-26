@@ -2,6 +2,7 @@ services:
   - type: web
     name: twiggy-genie-api-shareef
     runtime: node
+    plan: free
     rootDir: backend
     buildCommand: npm ci && npm run prisma:generate
     startCommand: npm run prisma:migrate && npm run db:seed && npm start
@@ -28,3 +29,4 @@ databases:
   - name: twiggy-genie-db-shareef
     databaseName: twiggy_genie
     user: twiggy_genie
+    plan: free
