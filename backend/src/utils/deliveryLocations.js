@@ -35,12 +35,13 @@ function normalizeAddress(address) {
   return String(address || "").trim().toLowerCase();
 }
 
-function resolveDeliveryLocation(address, latitude, longitude) {
+function resolveDeliveryLocation(address, latitude, longitude, city) {
   const normalizedAddress = normalizeAddress(address);
   const location = DELIVERY_LOCATIONS.find(
     (item) => normalizeAddress(item.address) === normalizedAddress,
   );
   if (!location) return null;
+  if (city && city !== "All cities" && location.city !== city) return null;
 
   const coordinateMatches =
     Math.abs(Number(latitude) - location.latitude) <= 0.001 &&

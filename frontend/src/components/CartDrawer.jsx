@@ -5,6 +5,7 @@ import { fetchDeliveryLocations } from "../utils/api";
 function CartDrawer({
   cart,
   user,
+  city,
   busy,
   error,
   onClose,
@@ -28,7 +29,11 @@ function CartDrawer({
         .map((restaurant) => [restaurant.id, restaurant]),
     ).values(),
   ];
-  const selectedLocation = deliveryLocations.find(
+  const availableLocations =
+    city === "All cities"
+      ? deliveryLocations
+      : deliveryLocations.filter((location) => location.city === city);
+  const selectedLocation = availableLocations.find(
     (location) => location.address === address.trim(),
   );
 
@@ -46,6 +51,16 @@ function CartDrawer({
     };
   }, []);
 
+  useEffect(() => {
+    if (city === "All cities") return;
+    const currentLocation = deliveryLocations.find(
+      (location) => location.address === address.trim(),
+    );
+    if (currentLocation && currentLocation.city !== city) {
+      setAddress("");
+    }
+  }, [city, deliveryLocations]);
+
   function handleSubmit(event) {
     event.preventDefault();
     if (!cart || !confirmed || !selectedLocation) return;
@@ -54,6 +69,7 @@ function CartDrawer({
       deliveryAddress: address.trim(),
       deliveryLatitude: selectedLocation.latitude,
       deliveryLongitude: selectedLocation.longitude,
+      deliveryCity: city,
       confirmed: true,
     });
   }
@@ -193,7 +209,7 @@ function CartDrawer({
                   aria-invalid={Boolean(address.trim() && !selectedLocation)}
                 />
                 <datalist id="delivery-location-options">
-                  {deliveryLocations.map((location) => (
+                  {availableLocations.map((location) => (
                     <option
                       key={location.address}
                       value={location.address}
@@ -210,7 +226,11 @@ function CartDrawer({
                 ) : selectedLocation ? (
                   <small>Available delivery location selected.</small>
                 ) : (
-                  <small>Type to see available delivery locations.</small>
+                  <small>
+                    {city === "All cities"
+                      ? "Type to see all available delivery locations."
+                      : `Type to see delivery locations in ${city}.`}
+                  </small>
                 )}
               </label>
 

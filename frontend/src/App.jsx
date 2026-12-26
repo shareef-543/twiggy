@@ -703,6 +703,7 @@ function App() {
         <CartDrawer
           cart={cart}
           user={user}
+          city={city}
           busy={cartBusy}
           error={cartError}
           onClose={() => setCartOpen(false)}

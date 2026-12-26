@@ -81,6 +81,15 @@ const schemas = {
   checkout: z.object({
     cartId: z.coerce.number().int().positive(),
     deliveryAddress: z.string().trim().min(1).max(255),
+    deliveryCity: z.enum([
+      "All cities",
+      "Bengaluru",
+      "Mumbai",
+      "Delhi",
+      "Hyderabad",
+      "Chennai",
+      "Pune",
+    ]),
     deliveryLatitude: z.coerce.number().min(-90).max(90),
     deliveryLongitude: z.coerce.number().min(-180).max(180),
     confirmed: z.literal(true),

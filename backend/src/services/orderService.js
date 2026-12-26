@@ -48,6 +48,7 @@ async function checkout(userId, input) {
       input.deliveryAddress,
       input.deliveryLatitude,
       input.deliveryLongitude,
+      input.deliveryCity,
     );
     if (!deliveryLocation) {
       throw new AppError("Delivery location is not available", 400);
