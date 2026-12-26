@@ -20,6 +20,7 @@ import DishDetailModal from "./components/DishDetailModal";
 import CartDrawer from "./components/CartDrawer";
 import AuthModal from "./components/AuthModal";
 import OrdersModal from "./components/OrdersModal";
+import { getLocalImageUrl } from "./data/foodImages";
 
 const CITIES = ["All cities", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const CUISINES = [
@@ -464,7 +465,7 @@ function App() {
                 <div className="orb orb-two" />
                 <div className="plate">
                   <img
-                    src="/images/biryani.jpg"
+                    src={getLocalImageUrl("/images/biryani.jpg")}
                     alt=""
                     className="hero-plate-photo"
                   />

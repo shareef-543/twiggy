@@ -1,6 +1,11 @@
 const pexels = (id) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800`;
 
+export function getLocalImageUrl(path) {
+  if (!path?.startsWith("/images/")) return path;
+  return `${import.meta.env.BASE_URL}${path.slice(1)}`;
+}
+
 const LOCAL_FALLBACKS = {
   biryani: "/images/biryani.jpg",
   butterChicken: "/images/butter-chicken.jpg",
@@ -540,8 +545,8 @@ export function getDishPhoto(dish) {
   const normalizedName = normalizeDishName(dish?.name || "");
   const src = DISH_PHOTO_BY_NAME[normalizedName] || LOCAL_FALLBACKS.biryani;
   return {
-    src,
-    fallback: LOCAL_FALLBACKS.biryani,
+    src: getLocalImageUrl(src),
+    fallback: getLocalImageUrl(LOCAL_FALLBACKS.biryani),
   };
 }
 
@@ -554,8 +559,8 @@ export function getRestaurantPhoto(restaurant) {
   const seed = restaurant ? `${restaurant.id || ""}-${restaurant.name || ""}` : "";
   const index = hashString(seed) % pool.urls.length;
   return {
-    src: pool.urls[index],
-    fallback: pool.fallback,
+    src: getLocalImageUrl(pool.urls[index]),
+    fallback: getLocalImageUrl(pool.fallback),
   };
 }
 
@@ -572,6 +577,6 @@ export function handleImageFallback(fallbackSrc) {
     const img = event.currentTarget;
     if (img.dataset.fallbackApplied === "true") return;
     img.dataset.fallbackApplied = "true";
-    img.src = fallbackSrc || LOCAL_FALLBACKS.biryani;
+    img.src = getLocalImageUrl(fallbackSrc || LOCAL_FALLBACKS.biryani);
   };
 }
