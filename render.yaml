@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: twiggy-genie-api-shareef
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci && npm run prisma:generate
+    startCommand: npm run prisma:migrate && npm run db:seed && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: twiggy-genie-db-shareef
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: CORS_ORIGIN
+        value: https://shareef-543.github.io/twiggy
+      - key: NODE_ENV
+        value: production
+      - key: DELIVERY_FEE
+        value: "40"
+      - key: TRAVEL_SPEED_KMH
+        value: "30"
+
+databases:
+  - name: twiggy-genie-db-shareef
+    databaseName: twiggy_genie
+    user: twiggy_genie
