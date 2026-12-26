@@ -17,7 +17,7 @@ services:
       - key: JWT_EXPIRES_IN
         value: 1h
       - key: CORS_ORIGIN
-        value: https://shareef-543.github.io/twiggy
+        value: https://shareef-543.github.io
       - key: NODE_ENV
         value: production
       - key: DELIVERY_FEE
