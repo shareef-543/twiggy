@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">Twiggy Genie logo mark</title>
+  <desc id="description">A green bowl with orange food, a lime leaf, and a golden sparkle.</desc>
+  <circle cx="256" cy="256" r="242" fill="#18352b"/>
+  <circle cx="256" cy="256" r="218" fill="#18352b" stroke="#d8ed91" stroke-width="8"/>
+  <path d="M134 258c0 95 54 150 122 150s122-55 122-150H134Z" fill="#fffdf8"/>
+  <path d="M145 279h322c-14 88-72 139-146 139-78 0-142-55-176-139Z" fill="#f4f1e8"/>
+  <path d="M112 252c0-20 16-36 36-36h216c20 0 36 16 36 36v12H112v-12Z" fill="#ff6a3d"/>
+  <path d="M138 252c20-42 55-69 98-76 41-7 83 2 115 27-43-11-80-2-108 21-33 27-67 38-105 28Z" fill="#ffb12b"/>
+  <path d="M178 238c34-50 77-67 129-51-20 46-55 70-105 72-12 1-20-7-24-21Z" fill="#d8ed91"/>
+  <path d="M178 238c34-50 77-67 129-51" fill="none" stroke="#18352b" stroke-width="10" stroke-linecap="round"/>
+  <path d="M332 130c20 8 31 22 35 43-22-3-38-13-48-31-5-9-2-16 13-12Z" fill="#d8ed91"/>
+  <path d="M367 103v52M341 129h52" stroke="#ffb12b" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="248" r="8" fill="#18352b"/>
+  <circle cx="286" cy="232" r="6" fill="#18352b"/>
+  <circle cx="223" cy="238" r="5" fill="#18352b"/>
+</svg>

@@ -89,16 +89,10 @@ a {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--lime);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  object-fit: cover;
 }
 
 nav {

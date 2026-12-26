@@ -345,7 +345,11 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" type="button" onClick={goToRestaurants}>
-          <span className="brand-mark">TG</span>
+          <img
+            className="brand-mark"
+            src={getLocalImageUrl("/logo-mark.svg")}
+            alt="Twiggy Genie"
+          />
           <span>Twiggy <strong>Genie</strong></span>
         </button>
 
@@ -674,7 +678,11 @@ function App() {
 
       <footer>
         <div className="brand footer-brand">
-          <span className="brand-mark">TG</span>
+          <img
+            className="brand-mark"
+            src={getLocalImageUrl("/logo-mark.svg")}
+            alt="Twiggy Genie"
+          />
           <span>Twiggy <strong>Genie</strong></span>
         </div>
         <p>Thoughtful food discovery, powered by your preferences.</p>
