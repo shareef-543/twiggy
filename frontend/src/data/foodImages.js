@@ -2,7 +2,7 @@ const pexels = (id) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800`;
 
 export function getLocalImageUrl(path) {
-  if (!path?.startsWith("/images/")) return path;
+  if (!path?.startsWith("/")) return path;
   return `${import.meta.env.BASE_URL}${path.slice(1)}`;
 }
 
