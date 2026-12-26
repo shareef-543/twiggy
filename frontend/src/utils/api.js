@@ -183,3 +183,10 @@ export function fetchDeliveryEta(orderId, token) {
 export function fetchDeliveryLocations() {
   return request("/api/delivery/locations");
 }
+
+export function fetchAiChat(prompt, city) {
+  return request("/api/ai/chat", {
+    method: "POST",
+    body: { prompt, city },
+  });
+}

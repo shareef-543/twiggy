@@ -94,6 +94,18 @@ const schemas = {
     deliveryLongitude: z.coerce.number().min(-180).max(180),
     confirmed: z.literal(true),
   }),
+  aiChat: z.object({
+    prompt: z.string().trim().min(1).max(1000),
+    city: z.enum([
+      "All cities",
+      "Bengaluru",
+      "Mumbai",
+      "Delhi",
+      "Hyderabad",
+      "Chennai",
+      "Pune",
+    ]).default("All cities"),
+  }),
   restaurantList: z.object({
     city: z.string().trim().min(1).optional(),
     cuisine: z.string().trim().min(1).optional(),

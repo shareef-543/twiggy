@@ -20,6 +20,7 @@ import DishDetailModal from "./components/DishDetailModal";
 import CartDrawer from "./components/CartDrawer";
 import AuthModal from "./components/AuthModal";
 import OrdersModal from "./components/OrdersModal";
+import AiAssistant from "./components/AiAssistant";
 import { getLocalImageUrl } from "./data/foodImages";
 
 const CITIES = ["All cities", "Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
@@ -734,6 +735,12 @@ function App() {
           onClose={() => setOrdersOpen(false)}
         />
       )}
+
+      <AiAssistant
+        city={city}
+        busy={cartBusy}
+        onAddDish={handleAddDish}
+      />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

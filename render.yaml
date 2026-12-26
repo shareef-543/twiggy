@@ -24,6 +24,10 @@ services:
         value: "40"
       - key: TRAVEL_SPEED_KMH
         value: "30"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
 
 databases:
   - name: twiggy-genie-db-shareef
