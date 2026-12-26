@@ -88,84 +88,87 @@ async function main() {
     console.warn(`[${id}] source spice_level 0 normalized to 1 for database validation`);
   }
 
-  await prisma.$transaction(async (tx) => {
-    for (const restaurant of restaurants) {
-      await tx.restaurant.upsert({
-        where: { id: restaurant.id },
-        create: {
-          id: restaurant.id,
-          name: restaurant.name,
-          city: restaurant.city,
-          cuisine: restaurant.cuisine,
-          description: restaurant.description,
-          lat: restaurant.lat,
-          lng: restaurant.lng,
-          rating: restaurant.rating,
-          openHours: restaurant.open_hours,
-          isOpen: restaurant.is_open,
-          priceBand: restaurant.price_band,
-        },
-        update: {
-          name: restaurant.name,
-          city: restaurant.city,
-          cuisine: restaurant.cuisine,
-          description: restaurant.description,
-          lat: restaurant.lat,
-          lng: restaurant.lng,
-          rating: restaurant.rating,
-          openHours: restaurant.open_hours,
-          isOpen: restaurant.is_open,
-          priceBand: restaurant.price_band,
-        },
-      });
-    }
+  await prisma.$transaction(
+    async (tx) => {
+      for (const restaurant of restaurants) {
+        await tx.restaurant.upsert({
+          where: { id: restaurant.id },
+          create: {
+            id: restaurant.id,
+            name: restaurant.name,
+            city: restaurant.city,
+            cuisine: restaurant.cuisine,
+            description: restaurant.description,
+            lat: restaurant.lat,
+            lng: restaurant.lng,
+            rating: restaurant.rating,
+            openHours: restaurant.open_hours,
+            isOpen: restaurant.is_open,
+            priceBand: restaurant.price_band,
+          },
+          update: {
+            name: restaurant.name,
+            city: restaurant.city,
+            cuisine: restaurant.cuisine,
+            description: restaurant.description,
+            lat: restaurant.lat,
+            lng: restaurant.lng,
+            rating: restaurant.rating,
+            openHours: restaurant.open_hours,
+            isOpen: restaurant.is_open,
+            priceBand: restaurant.price_band,
+          },
+        });
+      }
 
-    for (const dish of dishes) {
-      await tx.dish.upsert({
-        where: { id: dish.id },
-        create: {
-          id: dish.id,
-          restaurantId: dish.restaurant_id,
-          name: dish.name,
-          vegType: dish.veg_type,
-          jainFriendly: dish.jain_friendly,
-          spiceLevel: dish.spice_level === 0 ? 1 : dish.spice_level,
-          allergens: dish.allergens,
-          price: dish.price,
-          prepMinutes: dish.prep_minutes,
-          rating: dish.rating,
-        },
-        update: {
-          restaurantId: dish.restaurant_id,
-          name: dish.name,
-          vegType: dish.veg_type,
-          jainFriendly: dish.jain_friendly,
-          spiceLevel: dish.spice_level === 0 ? 1 : dish.spice_level,
-          allergens: dish.allergens,
-          price: dish.price,
-          prepMinutes: dish.prep_minutes,
-          rating: dish.rating,
-        },
-      });
-    }
+      for (const dish of dishes) {
+        await tx.dish.upsert({
+          where: { id: dish.id },
+          create: {
+            id: dish.id,
+            restaurantId: dish.restaurant_id,
+            name: dish.name,
+            vegType: dish.veg_type,
+            jainFriendly: dish.jain_friendly,
+            spiceLevel: dish.spice_level === 0 ? 1 : dish.spice_level,
+            allergens: dish.allergens,
+            price: dish.price,
+            prepMinutes: dish.prep_minutes,
+            rating: dish.rating,
+          },
+          update: {
+            restaurantId: dish.restaurant_id,
+            name: dish.name,
+            vegType: dish.veg_type,
+            jainFriendly: dish.jain_friendly,
+            spiceLevel: dish.spice_level === 0 ? 1 : dish.spice_level,
+            allergens: dish.allergens,
+            price: dish.price,
+            prepMinutes: dish.prep_minutes,
+            rating: dish.rating,
+          },
+        });
+      }
 
-    for (const intent of intents) {
-      await tx.customerIntent.upsert({
-        where: { id: intent.id },
-        create: {
-          id: intent.id,
-          profile: intent.profile,
-          text: intent.text,
-          expect: intent.expect,
-        },
-        update: {
-          profile: intent.profile,
-          text: intent.text,
-          expect: intent.expect,
-        },
-      });
-    }
-  });
+      for (const intent of intents) {
+        await tx.customerIntent.upsert({
+          where: { id: intent.id },
+          create: {
+            id: intent.id,
+            profile: intent.profile,
+            text: intent.text,
+            expect: intent.expect,
+          },
+          update: {
+            profile: intent.profile,
+            text: intent.text,
+            expect: intent.expect,
+          },
+        });
+      }
+    },
+    { timeout: 120_000, maxWait: 10_000 },
+  );
 
   const counts = await Promise.all([
     prisma.restaurant.count(),
