@@ -85,22 +85,23 @@ model UserPreference {
 }
 
 model Restaurant {
-  id          String   @id
+  id          String      @id
   name        String
   city        String
   cuisine     String
   description String
-  lat         Decimal  @db.Decimal(10, 7)
-  lng         Decimal  @db.Decimal(10, 7)
-  rating      Decimal  @db.Decimal(3, 2)
-  openHours   String   @map("open_hours")
-  isOpen      Boolean  @map("is_open")
-  priceBand   Int      @map("price_band")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  lat         Decimal     @db.Decimal(10, 7)
+  lng         Decimal     @db.Decimal(10, 7)
+  rating      Decimal     @db.Decimal(3, 2)
+  openHours   String      @map("open_hours")
+  isOpen      Boolean     @map("is_open")
+  priceBand   Int         @map("price_band")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
   dishes      Dish[]
   carts       Cart[]
   orders      Order[]
+  orderItems  OrderItem[]
 
   @@index([city])
   @@index([cuisine])
@@ -200,18 +201,21 @@ model Order {
 }
 
 model OrderItem {
-  id                  Int     @id @default(autoincrement())
-  orderId             Int     @map("order_id")
-  dishId              String  @map("dish_id")
-  dishName            String  @map("dish_name")
+  id                  Int        @id @default(autoincrement())
+  orderId             Int        @map("order_id")
+  dishId              String     @map("dish_id")
+  restaurantId        String     @map("restaurant_id")
+  dishName            String     @map("dish_name")
   quantity            Int
-  unitPrice           Decimal @map("unit_price") @db.Decimal(10, 2)
-  totalPrice          Decimal @map("total_price") @db.Decimal(10, 2)
-  specialInstructions String? @map("special_instructions")
-  order               Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  dish                Dish    @relation(fields: [dishId], references: [id], onDelete: Restrict)
+  unitPrice           Decimal    @map("unit_price") @db.Decimal(10, 2)
+  totalPrice          Decimal    @map("total_price") @db.Decimal(10, 2)
+  specialInstructions String?    @map("special_instructions")
+  order               Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish                Dish       @relation(fields: [dishId], references: [id], onDelete: Restrict)
+  restaurant          Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
+  @@index([restaurantId])
   @@map("order_items")
 }
 

@@ -26,6 +26,14 @@ function CartDrawer({
   const [confirmed, setConfirmed] = useState(false);
 
   const items = cart?.items || [];
+  const cartRestaurants = [
+    ...new Map(
+      items
+        .map((item) => item.dish?.restaurant)
+        .filter(Boolean)
+        .map((restaurant) => [restaurant.id, restaurant]),
+    ).values(),
+  ];
   const defaultCoords = CITY_COORDS[cart?.restaurant?.city || user?.city] || CITY_COORDS.Bengaluru;
 
   function handleSubmit(event) {
@@ -77,8 +85,16 @@ function CartDrawer({
 
             <div className="cart-restaurant-banner">
               <div>
-                <strong>{cart.restaurant?.name}</strong>
-                <span>{cart.restaurant?.city} · {cart.restaurant?.cuisine}</span>
+                <strong>
+                  {cartRestaurants.length > 1
+                    ? "Multiple restaurants"
+                    : cartRestaurants[0]?.name || cart.restaurant?.name}
+                </strong>
+                <span>
+                  {cartRestaurants.length > 1
+                    ? `${cartRestaurants.length} restaurants in this order`
+                    : `${cartRestaurants[0]?.city || cart.restaurant?.city} · ${cartRestaurants[0]?.cuisine || cart.restaurant?.cuisine}`}
+                </span>
               </div>
               <button type="button" className="reset-link" onClick={onClearCart} disabled={busy}>
                 Clear
@@ -87,7 +103,10 @@ function CartDrawer({
 
             <div className="cart-items-list">
               {items.map((item) => {
-                const photo = getDishPhoto({ ...item.dish, restaurant: cart.restaurant });
+                const photo = getDishPhoto({
+                  ...item.dish,
+                  restaurant: item.dish?.restaurant || cart.restaurant,
+                });
                 return (
                 <div className="cart-item" key={item.id}>
                   <img

@@ -23,7 +23,7 @@ async function getByUserId(userId) {
     include: {
       restaurant: true,
       items: {
-        include: { dish: true },
+        include: { dish: { include: { restaurant: true } } },
         orderBy: { id: "asc" },
       },
     },
@@ -54,9 +54,6 @@ async function addItem(userId, input) {
       where: { userId, status: "active" },
       orderBy: { id: "asc" },
     });
-    if (cart && cart.restaurantId !== input.restaurantId) {
-      throw new AppError("Clear the active cart before adding from another restaurant", 409);
-    }
     if (!cart) {
       cart = await tx.cart.create({
         data: { userId, restaurantId: input.restaurantId },
@@ -85,7 +82,10 @@ async function addItem(userId, input) {
       where: { id: cart.id },
       include: {
         restaurant: true,
-        items: { include: { dish: true }, orderBy: { id: "asc" } },
+        items: {
+          include: { dish: { include: { restaurant: true } } },
+          orderBy: { id: "asc" },
+        },
       },
     });
   });
@@ -114,7 +114,10 @@ async function updateItem(userId, input) {
       where: { id: item.cartId },
       include: {
         restaurant: true,
-        items: { include: { dish: true }, orderBy: { id: "asc" } },
+        items: {
+          include: { dish: { include: { restaurant: true } } },
+          orderBy: { id: "asc" },
+        },
       },
     });
   });
@@ -136,7 +139,10 @@ async function removeItem(userId, itemId) {
       where: { id: item.cartId },
       include: {
         restaurant: true,
-        items: { include: { dish: true }, orderBy: { id: "asc" } },
+        items: {
+          include: { dish: { include: { restaurant: true } } },
+          orderBy: { id: "asc" },
+        },
       },
     });
   });

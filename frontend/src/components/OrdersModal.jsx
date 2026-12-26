@@ -91,12 +91,24 @@ function OrdersModal({ user, token, onClose }) {
           ) : (
             orders.map((order) => {
               const eta = etaByOrder[order.id];
+              const orderRestaurants = [
+                ...new Map(
+                  order.items
+                    ?.map((item) => item.dish?.restaurant)
+                    .filter(Boolean)
+                    .map((restaurant) => [restaurant.id, restaurant]),
+                ).values(),
+              ];
               return (
                 <article className="order-card" key={order.id}>
                   <div className="order-card-head">
                     <div>
                       <strong>{order.orderNumber}</strong>
-                      <span>{order.restaurant?.name || order.restaurantId}</span>
+                      <span>
+                        {orderRestaurants.length > 1
+                          ? `${orderRestaurants.length} restaurants`
+                          : orderRestaurants[0]?.name || order.restaurant?.name || order.restaurantId}
+                      </span>
                     </div>
                     <span className={`order-status-pill ${order.orderStatus}`}>
                       {order.orderStatus.replace("_", " ")}

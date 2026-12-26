@@ -1,6 +1,9 @@
 const prisma = require("../config/database");
 const { AppError } = require("../middleware/errorHandler");
-const { calculateDeliveryEta } = require("../utils/etaCalculator");
+const {
+  calculateDistanceKm,
+  calculateDeliveryEta,
+} = require("../utils/etaCalculator");
 
 function ensureOwner(order, user) {
   if (user.role !== "ADMIN" && order.userId !== user.id) {
@@ -30,7 +33,7 @@ async function getEta(orderId, user) {
     where: { id: orderId },
     include: {
       restaurant: true,
-      items: { include: { dish: true } },
+      items: { include: { dish: { include: { restaurant: true } } } },
     },
   });
   if (!order) {
@@ -43,15 +46,38 @@ async function getEta(orderId, user) {
 
   const preparationMinutes = Math.max(...order.items.map((item) => item.dish.prepMinutes));
   const speedKmh = Number(process.env.TRAVEL_SPEED_KMH || 30);
+  const customer = {
+    latitude: Number(order.deliveryLatitude),
+    longitude: Number(order.deliveryLongitude),
+  };
+  const farthestRestaurant = order.items
+    .map((item) => item.dish.restaurant)
+    .reduce((farthest, restaurant) => {
+      const distance = calculateDistanceKm(
+        {
+          latitude: Number(restaurant.lat),
+          longitude: Number(restaurant.lng),
+        },
+        customer,
+      );
+      const farthestDistance = calculateDistanceKm(
+        {
+          latitude: Number(farthest.lat),
+          longitude: Number(farthest.lng),
+        },
+        customer,
+      );
+      return distance > farthestDistance ? restaurant : farthest;
+    });
   const eta = calculateDeliveryEta(
     preparationMinutes,
     {
-      latitude: Number(order.restaurant.lat),
-      longitude: Number(order.restaurant.lng),
+      latitude: Number(farthestRestaurant.lat),
+      longitude: Number(farthestRestaurant.lng),
     },
     {
-      latitude: Number(order.deliveryLatitude),
-      longitude: Number(order.deliveryLongitude),
+      latitude: customer.latitude,
+      longitude: customer.longitude,
     },
     speedKmh,
   );

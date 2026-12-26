@@ -1,7 +1,10 @@
 const crypto = require("node:crypto");
 const prisma = require("../config/database");
 const { AppError } = require("../middleware/errorHandler");
-const { calculateDeliveryEta } = require("../utils/etaCalculator");
+const {
+  calculateDistanceKm,
+  calculateDeliveryEta,
+} = require("../utils/etaCalculator");
 const { calculateOrderTotals } = require("../utils/money");
 const {
   assertRestaurantOpen,
@@ -28,7 +31,7 @@ async function checkout(userId, input) {
       include: {
         restaurant: true,
         items: {
-          include: { dish: true },
+          include: { dish: { include: { restaurant: true } } },
           orderBy: { id: "asc" },
         },
       },
@@ -40,17 +43,42 @@ async function checkout(userId, input) {
     if (!cart.items.length) {
       throw new AppError("Cart is empty", 400);
     }
-    assertRestaurantOpen(cart.restaurant);
+    for (const item of cart.items) {
+      assertRestaurantOpen(item.dish.restaurant);
+    }
 
     const deliveryFee = Number(process.env.DELIVERY_FEE || 40);
     const totals = calculateOrderTotals(cart.items, deliveryFee);
     const preparationMinutes = Math.max(...cart.items.map((item) => item.dish.prepMinutes));
+    const customer = {
+      latitude: input.deliveryLatitude,
+      longitude: input.deliveryLongitude,
+    };
+    const farthestRestaurant = cart.items
+      .map((item) => item.dish.restaurant)
+      .reduce((farthest, restaurant) => {
+        const distance = calculateDistanceKm(
+          {
+            latitude: Number(restaurant.lat),
+            longitude: Number(restaurant.lng),
+          },
+          customer,
+        );
+        const farthestDistance = calculateDistanceKm(
+          {
+            latitude: Number(farthest.lat),
+            longitude: Number(farthest.lng),
+          },
+          customer,
+        );
+        return distance > farthestDistance ? restaurant : farthest;
+      });
     const speedKmh = Number(process.env.TRAVEL_SPEED_KMH || 30);
     const eta = calculateDeliveryEta(
       preparationMinutes,
       {
-        latitude: Number(cart.restaurant.lat),
-        longitude: Number(cart.restaurant.lng),
+        latitude: Number(farthestRestaurant.lat),
+        longitude: Number(farthestRestaurant.lng),
       },
       {
         latitude: input.deliveryLatitude,
@@ -80,6 +108,7 @@ async function checkout(userId, input) {
       data: cart.items.map((item) => ({
         orderId: order.id,
         dishId: item.dishId,
+        restaurantId: item.dish.restaurantId,
         dishName: item.dish.name,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
@@ -106,7 +135,10 @@ async function checkout(userId, input) {
       where: { id: order.id },
       include: {
         restaurant: true,
-        items: { include: { dish: true }, orderBy: { id: "asc" } },
+        items: {
+          include: { dish: { include: { restaurant: true } } },
+          orderBy: { id: "asc" },
+        },
         confirmations: true,
       },
     });
@@ -118,7 +150,10 @@ async function getById(id, user) {
     where: { id },
     include: {
       restaurant: true,
-      items: { include: { dish: true }, orderBy: { id: "asc" } },
+      items: {
+        include: { dish: { include: { restaurant: true } } },
+        orderBy: { id: "asc" },
+      },
       confirmations: { orderBy: { createdAt: "desc" } },
       tracking: { orderBy: { updatedAt: "desc" } },
     },
@@ -138,7 +173,10 @@ async function listByUser(userId, user) {
     where: { userId },
     include: {
       restaurant: true,
-      items: { include: { dish: true }, orderBy: { id: "asc" } },
+      items: {
+        include: { dish: { include: { restaurant: true } } },
+        orderBy: { id: "asc" },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -181,7 +219,7 @@ async function confirm(id, user) {
       },
       include: {
         restaurant: true,
-        items: { include: { dish: true } },
+        items: { include: { dish: { include: { restaurant: true } } } },
         confirmations: true,
       },
     });
@@ -226,7 +264,7 @@ async function cancel(id, user) {
       where: { id },
       include: {
         restaurant: true,
-        items: { include: { dish: true } },
+        items: { include: { dish: { include: { restaurant: true } } } },
         confirmations: true,
       },
     });
