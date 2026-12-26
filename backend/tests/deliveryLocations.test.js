@@ -1,0 +1,21 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  resolveDeliveryLocation,
+} = require("../src/utils/deliveryLocations");
+
+test("resolves an available delivery location", () => {
+  const location = resolveDeliveryLocation(
+    "Indiranagar, Bengaluru",
+    12.9784,
+    77.6408,
+  );
+  assert.equal(location.city, "Bengaluru");
+});
+
+test("rejects a custom delivery location", () => {
+  assert.equal(
+    resolveDeliveryLocation("My Custom Street, Bengaluru", 12.9784, 77.6408),
+    null,
+  );
+});

@@ -4,11 +4,16 @@ const {
   calculateDistanceKm,
   calculateDeliveryEta,
 } = require("../utils/etaCalculator");
+const { DELIVERY_LOCATIONS } = require("../utils/deliveryLocations");
 
 function ensureOwner(order, user) {
   if (user.role !== "ADMIN" && order.userId !== user.id) {
     throw new AppError("You can only access your own delivery information", 403);
   }
+}
+
+function listLocations() {
+  return DELIVERY_LOCATIONS;
 }
 
 async function getTracking(orderId, user) {
@@ -94,4 +99,5 @@ async function getEta(orderId, user) {
 module.exports = {
   getTracking,
   getEta,
+  listLocations,
 };

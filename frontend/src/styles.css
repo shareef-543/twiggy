@@ -1607,6 +1607,19 @@ footer > span {
   font-size: 14px;
 }
 
+.form-field input[aria-invalid="true"] {
+  border-color: #b13d31;
+}
+
+.form-field small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.form-field .form-error {
+  color: #b13d31;
+}
+
 .dish-detail-actions {
   margin-top: auto;
   display: flex;

@@ -179,3 +179,7 @@ export function cancelOrder(orderId, token) {
 export function fetchDeliveryEta(orderId, token) {
   return request(`/api/delivery/${orderId}/eta`, { token });
 }
+
+export function fetchDeliveryLocations() {
+  return request("/api/delivery/locations");
+}

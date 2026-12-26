@@ -10,6 +10,7 @@ const {
   assertRestaurantOpen,
   requireCustomerConfirmation,
 } = require("../utils/orderRules");
+const { resolveDeliveryLocation } = require("../utils/deliveryLocations");
 
 function createOrderNumber() {
   const stamp = Date.now().toString(36).toUpperCase();
@@ -43,6 +44,14 @@ async function checkout(userId, input) {
     if (!cart.items.length) {
       throw new AppError("Cart is empty", 400);
     }
+    const deliveryLocation = resolveDeliveryLocation(
+      input.deliveryAddress,
+      input.deliveryLatitude,
+      input.deliveryLongitude,
+    );
+    if (!deliveryLocation) {
+      throw new AppError("Delivery location is not available", 400);
+    }
     for (const item of cart.items) {
       assertRestaurantOpen(item.dish.restaurant);
     }
@@ -51,8 +60,8 @@ async function checkout(userId, input) {
     const totals = calculateOrderTotals(cart.items, deliveryFee);
     const preparationMinutes = Math.max(...cart.items.map((item) => item.dish.prepMinutes));
     const customer = {
-      latitude: input.deliveryLatitude,
-      longitude: input.deliveryLongitude,
+      latitude: deliveryLocation.latitude,
+      longitude: deliveryLocation.longitude,
     };
     const farthestRestaurant = cart.items
       .map((item) => item.dish.restaurant)
@@ -81,8 +90,8 @@ async function checkout(userId, input) {
         longitude: Number(farthestRestaurant.lng),
       },
       {
-        latitude: input.deliveryLatitude,
-        longitude: input.deliveryLongitude,
+        latitude: customer.latitude,
+        longitude: customer.longitude,
       },
       speedKmh,
     );
@@ -96,8 +105,8 @@ async function checkout(userId, input) {
         deliveryFee,
         totalAmount: totals.totalAmount,
         deliveryAddress: input.deliveryAddress,
-        deliveryLatitude: input.deliveryLatitude,
-        deliveryLongitude: input.deliveryLongitude,
+        deliveryLatitude: deliveryLocation.latitude,
+        deliveryLongitude: deliveryLocation.longitude,
         orderStatus: "pending",
         paymentStatus: "pending",
         estimatedDeliveryMinutes: eta.totalEtaMinutes,

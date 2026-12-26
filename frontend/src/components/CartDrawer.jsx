@@ -1,14 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getDishPhoto, handleImageFallback } from "../data/foodImages";
-
-const CITY_COORDS = {
-  Bengaluru: { lat: 12.9784, lng: 77.6408 },
-  Mumbai: { lat: 19.076, lng: 72.8777 },
-  Delhi: { lat: 28.6139, lng: 77.209 },
-  Hyderabad: { lat: 17.385, lng: 78.4867 },
-  Chennai: { lat: 13.0827, lng: 80.2707 },
-  Pune: { lat: 18.5204, lng: 73.8567 },
-};
+import { fetchDeliveryLocations } from "../utils/api";
 
 function CartDrawer({
   cart,
@@ -24,6 +16,8 @@ function CartDrawer({
 }) {
   const [address, setAddress] = useState(user?.deliveryAddress || "");
   const [confirmed, setConfirmed] = useState(false);
+  const [deliveryLocations, setDeliveryLocations] = useState([]);
+  const [locationError, setLocationError] = useState("");
 
   const items = cart?.items || [];
   const cartRestaurants = [
@@ -34,16 +28,32 @@ function CartDrawer({
         .map((restaurant) => [restaurant.id, restaurant]),
     ).values(),
   ];
-  const defaultCoords = CITY_COORDS[cart?.restaurant?.city || user?.city] || CITY_COORDS.Bengaluru;
+  const selectedLocation = deliveryLocations.find(
+    (location) => location.address === address.trim(),
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchDeliveryLocations()
+      .then((data) => {
+        if (active) setDeliveryLocations(data.locations || []);
+      })
+      .catch((error) => {
+        if (active) setLocationError(error.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (!cart || !confirmed || !address.trim()) return;
+    if (!cart || !confirmed || !selectedLocation) return;
     onCheckout({
       cartId: cart.id,
       deliveryAddress: address.trim(),
-      deliveryLatitude: Number(user?.latitude) || defaultCoords.lat,
-      deliveryLongitude: Number(user?.longitude) || defaultCoords.lng,
+      deliveryLatitude: selectedLocation.latitude,
+      deliveryLongitude: selectedLocation.longitude,
       confirmed: true,
     });
   }
@@ -176,10 +186,32 @@ function CartDrawer({
                 <input
                   type="text"
                   required
+                  list="delivery-location-options"
                   value={address}
                   onChange={(event) => setAddress(event.target.value)}
-                  placeholder="Indiranagar, Bengaluru"
+                  placeholder="Type an available location"
+                  aria-invalid={Boolean(address.trim() && !selectedLocation)}
                 />
+                <datalist id="delivery-location-options">
+                  {deliveryLocations.map((location) => (
+                    <option
+                      key={location.address}
+                      value={location.address}
+                      label={`${location.address} · ${location.city}`}
+                    />
+                  ))}
+                </datalist>
+                {locationError ? (
+                  <small className="form-error">{locationError}</small>
+                ) : address.trim() && !selectedLocation ? (
+                  <small className="form-error">
+                    Choose an available delivery location from the suggestions.
+                  </small>
+                ) : selectedLocation ? (
+                  <small>Available delivery location selected.</small>
+                ) : (
+                  <small>Type to see available delivery locations.</small>
+                )}
               </label>
 
               <label className="confirm-check">
@@ -194,7 +226,7 @@ function CartDrawer({
               <button
                 type="submit"
                 className="primary-btn full"
-                disabled={busy || !confirmed || !address.trim()}
+                disabled={busy || !confirmed || !selectedLocation}
               >
                 {busy ? "Placing order…" : `Place order · ₹${Number(cart.totalAmount).toFixed(0)}`}
               </button>

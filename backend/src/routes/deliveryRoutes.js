@@ -5,6 +5,7 @@ const { validate, schemas } = require("../middleware/validation");
 
 const router = express.Router();
 
+router.get("/locations", deliveryController.getLocations);
 router.get(
   "/:orderId",
   authenticate,
