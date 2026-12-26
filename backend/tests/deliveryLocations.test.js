@@ -12,6 +12,7 @@ test("resolves an available delivery location", () => {
     "Bengaluru",
   );
   assert.equal(location.city, "Bengaluru");
+  assert.equal(location.deliveryFee, 40);
 });
 
 test("rejects a custom delivery location", () => {

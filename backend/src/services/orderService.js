@@ -57,7 +57,7 @@ async function checkout(userId, input) {
       assertRestaurantOpen(item.dish.restaurant);
     }
 
-    const deliveryFee = Number(process.env.DELIVERY_FEE || 40);
+    const deliveryFee = deliveryLocation.deliveryFee;
     const totals = calculateOrderTotals(cart.items, deliveryFee);
     const preparationMinutes = Math.max(...cart.items.map((item) => item.dish.prepMinutes));
     const customer = {

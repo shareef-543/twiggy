@@ -36,6 +36,8 @@ function CartDrawer({
   const selectedLocation = availableLocations.find(
     (location) => location.address === address.trim(),
   );
+  const deliveryFee = selectedLocation?.deliveryFee || 0;
+  const checkoutTotal = Number(cart?.subtotal || 0) + deliveryFee;
 
   useEffect(() => {
     let active = true;
@@ -189,10 +191,13 @@ function CartDrawer({
 
             <div className="cart-totals">
               <div><span>Subtotal</span><span>₹{Number(cart.subtotal).toFixed(0)}</span></div>
-              <div><span>Delivery fee</span><span>₹{Number(cart.deliveryFee).toFixed(0)}</span></div>
+              <div>
+                <span>Delivery fee</span>
+                <span>{selectedLocation ? `₹${deliveryFee}` : "Select location"}</span>
+              </div>
               <div className="total-row">
                 <strong>Total</strong>
-                <strong>₹{Number(cart.totalAmount).toFixed(0)}</strong>
+                <strong>₹{selectedLocation ? checkoutTotal.toFixed(0) : Number(cart.subtotal).toFixed(0)}</strong>
               </div>
             </div>
 
@@ -248,7 +253,9 @@ function CartDrawer({
                 className="primary-btn full"
                 disabled={busy || !confirmed || !selectedLocation}
               >
-                {busy ? "Placing order…" : `Place order · ₹${Number(cart.totalAmount).toFixed(0)}`}
+                {busy
+                  ? "Placing order…"
+                  : `Place order · ₹${selectedLocation ? checkoutTotal.toFixed(0) : Number(cart.subtotal).toFixed(0)}`}
               </button>
             </form>
           </div>
